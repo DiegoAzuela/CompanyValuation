@@ -191,6 +191,36 @@ def test_spread_table_staleness():
 
 
 # ----------------------------------------------------------------------
+# Share count — cover page vs weighted diluted
+# ----------------------------------------------------------------------
+def _shares_inputs(monkeypatch, cover_entries):
+    from data_sources.sec import SecData
+    monkeypatch.setattr(SecData, 'get_concept', lambda **kw: {'units': {'shares': cover_entries}})
+    history = FinancialHistory.from_series(YEARS, {'shares_diluted': [100.0, 100.0, 105.0],
+                                                   'shares_basic':   [95.0, 95.0, 100.0]}, cik='1')
+    return ValuationInputs(ticker='TEST', cik='1', history=history, sic='3571', config=CONFIG)
+
+
+def test_cover_page_shares_plus_dilution(monkeypatch):
+    i = _shares_inputs(monkeypatch, [{'form': '10-K', 'end': '2024-01-20', 'val': 90.0, 'filed': '2024-02-01'}])
+    assert i.shares_outstanding == pytest.approx(95.0)                   # 90 + (105 − 100)
+    assert i.shares_source == 'cover page 2024-01-20 + dilution'
+
+
+def test_stale_cover_page_falls_back_to_weighted(monkeypatch):
+    i = _shares_inputs(monkeypatch, [{'form': '10-K', 'end': '2011-12-31', 'val': 90.0, 'filed': '2012-02-01'}])
+    assert i.shares_outstanding == pytest.approx(105.0)
+    assert 'cover page stale (2011-12-31)' in i.shares_source
+
+
+def test_multiple_share_classes_fall_back_to_weighted(monkeypatch):
+    i = _shares_inputs(monkeypatch, [{'form': '10-Q', 'end': '2024-04-20', 'val': 60.0, 'filed': '2024-05-01'},
+                                     {'form': '10-Q', 'end': '2024-04-20', 'val': 30.0, 'filed': '2024-05-01'}])
+    assert i.shares_outstanding == pytest.approx(105.0)
+    assert 'multiple share classes' in i.shares_source
+
+
+# ----------------------------------------------------------------------
 # Balance-sheet models
 # ----------------------------------------------------------------------
 def test_ncav_hand_calculation():

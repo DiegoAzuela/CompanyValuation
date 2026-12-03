@@ -316,7 +316,9 @@ class ValuationInputs:
           2. Latest fiscal year weighted-average diluted shares.
 
         Companies with several share classes (e.g. Alphabet) report the cover
-        count per class only, so they fall through to option 2.
+        count per class only, so they fall through to option 2. So do companies
+        whose last class-free cover count predates the latest fiscal year
+        (e.g. Ford: per-class since 2011, so the newest plain count is from 2011).
         """
         weighted = self.history.latest('shares_diluted')
         if self.cik == 'manual':
@@ -329,6 +331,8 @@ class ValuationInputs:
             return weighted, 'weighted diluted (FY)'
 
         latest_end = max(e['end'] for e in entries)
+        if self.history.years and int(latest_end[:4]) < self.history.years[-1]:
+            return weighted, f'weighted diluted (FY) — cover page stale ({latest_end})'
         same_date  = [e for e in entries if e['end'] == latest_end]
         if len({e['val'] for e in same_date}) > 1:
             return weighted, 'weighted diluted (FY) — multiple share classes'

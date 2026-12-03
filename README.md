@@ -123,8 +123,9 @@ CompanyValuation/
         1. ✅ Initial CIK-Ticker Mapping
         2. ✅ SEC DATA for Financial Statements
         3. ✅ Financial Statements (balance sheet, income statement, cash flow statement)
-        4. Valuation Models
-            - DCF, Earning Power, Fair Value, Trading Multiples, WACC
+        4. ✅ Valuation Models
+            - DCF, Earning Power, Fair Value, Trading Multiples, WACC, DDM, NCAV, Liquidation, P/B, Graham number
+            - Pending: live market data (price, peers, risk-free rate, beta) — currently set by hand in main.py / config.json
         5. Formatting P1
             - Financial Statement reporting
         6. Metrics (ROE, P/B, Graham number, etc.)

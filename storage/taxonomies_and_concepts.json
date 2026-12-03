@@ -742,8 +742,8 @@
         "balance": "credit",
         "candidates": [
           "PaymentsToAcquirePropertyPlantAndEquipment",
-          "PaymentsForCapitalImprovements",
-          "AcquisitionsNetOfCashAcquiredAndPurchasesOfBusinesses"
+          "PaymentsToAcquireProductiveAssets",
+          "PaymentsForCapitalImprovements"
         ]
       },
 
